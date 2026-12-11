@@ -1,114 +1,84 @@
-# 🏎️ Neural Network Racing — Final-Project Edition
+# Self-Learning Racing Cars 🏎️
 
-A 2D racing simulation in which a **neural network learns to drive a car** by **evolution** (a genetic
-algorithm). Built with **pyglet** and **numpy**.
+A neural network learns to drive a racing car around a randomly generated track using an **evolutionary algorithm**.
+Built as an ANN & Deep Learning course project in Python with **pyglet** (graphics) and **numpy** (neural network).
 
-> **📌 Origin of this project**
-> This project was **taken from a public GitHub page** — the open-source
-> [**NeuralNetworkRacing** by Tomáš Březina](https://github.com/TomasBrezina/NeuralNetworkRacing) — and we
-> then **upgraded it** for our Artificial Neural Network course project, following our instructor's guidance.
-> The original idea, track system, graphics and base simulation are his work; everything we added or changed
-> is listed below and in detail (with measurements) in [`CHANGES.md`](CHANGES.md).
+![Track generation](tiles/track-generation.gif)
 
----
+## Credits and license
 
-## ✨ What we upgraded
+This project is a **modified version** of [NeuralNetworkRacing](https://github.com/TomasBrezina/NeuralNetworkRacing) by **Tomáš Březina**, licensed under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). It is shared here for **non-commercial, educational use only**.
+Every change compared to the original is listed in [CHANGES.md](CHANGES.md).
 
-| # | Upgrade | What it does |
-|---|---------|--------------|
-| 1 | **Real non-linear neural network** | Hidden layers now use an activation (`tanh` by default, also `relu` / `linear`) and every layer has **biases**. In the original, the layers had no activation, so the 6-4-3-2 network collapsed into a single linear layer. |
-| 2 | **Crossover + optional elitism** | Children are bred from two good parents (neuron-level crossover) and then mutated. Elitism (keep the best N unchanged) is available but **off by default** — our measurements showed it slowed early learning. |
-| 3 | **Score logging + learning-curve plot** | Every generation is written to `logs/run_<time>.csv`; press **G** (or run `plot_scores.py`) to get a learning-curve PNG. |
-| 4 | **Human control** | **Drive a car yourself** (race against the AI) and/or **choose the parents** of the next generation yourself. |
-| 5 | **Start menu** | Pick your car from a grid, then pick **Manual Driving** or **Self-Driving AI** in a popup. |
+Modified by:
+- Fiza Zahid
+- Syeda Taqiya Noman
+- Jawerya Shafi
+- Mehwish Nawaz
+- Muskan Maheshwari Rai
 
-Old save files from the original project still load and drive exactly as before.
+## Features
 
-## 🧠 How it works
+Original project:
+- 2D racing simulation with distance sensors, checkpoints and random track generation from tiles
+- Small neural network (6-4-3-2) trained by selecting and mutating the best cars each generation
 
-```
- 6 sensor inputs ──► hidden layers (tanh + bias) ──► 2 outputs (sigmoid)
- (distance sensors + speed)                          (steering, acceleration)
-```
+Added in this version:
+- Non-linear hidden layers (`tanh` / `relu` / `linear`) and bias vectors
+- Crossover between parents and optional elitism
+- Per-generation score logging (CSV) and a learning-curve plot
+- Drive a car yourself with the keyboard and race against the AI
+- Choose the parents of the next generation yourself
+- Start menu to pick a car and a mode (manual driving or self-driving AI)
 
-1. A population of cars (default **40**), each with its own neural network, drives the track.
-2. A car's **score** = number of checkpoints it passed.
-3. When the generation ends (all crashed, time out, or you press **Enter**), the best cars become **parents**.
-4. The next generation = crossover of parents + random **mutation**. Repeat — the cars get better.
+## How it works
 
-Example learning curve (default settings, 25 generations, run headless):
+**Neural network.** Each car has 5 distance sensors plus its speed, so the network has 6 inputs.
+The 2 outputs are acceleration and steering. The default shape is `[6, 4, 3, 2]`.
 
-![Learning curve example](example_logs/example_run_default_settings.png)
+**Evolution.** Every car's score is the number of checkpoints it passes. When a generation ends,
+the best cars become parents. Children are made by crossover of two parents (optional) and then
+mutated. Over the generations the cars drive further.
 
-## ▶️ How to run
+**Example run** (default settings, 25 generations): the best car went from 4 checkpoints in generation 1
+to 91 in generation 25.
 
-**Requirements:** Python 3.8–3.11 recommended (the project pins `pyglet 1.5.29`, an older release) and `tkinter`
-(included with Python on Windows/macOS; on Linux: `sudo apt install python3-tk`).
+![Learning curve](example_logs/example_run_default_settings.png)
+
+## Getting started
+
+### Requirements
+- Python 3.8 or newer (tested with Python 3.12)
+- `tkinter` (included with the Windows and macOS installers; on Ubuntu/Debian run `sudo apt install python3-tk`)
+
+### Installation
 
 ```bash
-# 1. get the code
-git clone https://github.com/<your-username>/NeuralNetworkRacing.git
-cd NeuralNetworkRacing
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
 
-# 2. (recommended) virtual environment
+# create and activate a virtual environment (recommended)
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # macOS / Linux
 
-# 3. install packages
 pip install -r requirements.txt
+```
 
-# 4. run
+### Run
+
+Run it from inside the project folder (the program reads `config.json`, `saves/` and `tiles/` by relative path):
+
+```bash
 python __main__.py
 ```
 
-On start you are asked *"Load saved NN?"* — **No** starts from a random network, **Yes** lets you pick a
-file from `saves/`. Then choose your car and the play mode.
+1. A popup asks **"Load saved NN?"**. Choose *Yes* to load a ready-made car from `saves/` (for example `x1.json`), or *No* to start with a random network.
+2. In the start menu pick a car, then choose **[1] Manual Driving** or **[2] Self-Driving AI**.
+3. Watch the generations improve. Press **G** to save the learning-curve plot.
 
-## 🎮 Controls
-
-| Key | Action |
-|-----|--------|
-| **Mouse click / ← →** | Select a car (camera follows it) |
-| **↑ / ↓** | Jump to the leading car |
-| **M** | Drive the selected car yourself / give it back to the AI |
-| **↑ ← →** (while driving) | Gas and steering |
-| **K** | Parent selection: **AUTO** (top 3) ↔ **YOU** |
-| **Space** | Mark / unmark the selected car as a parent (YOU mode) |
-| **Enter** | End the generation now and breed from the marked cars |
-| **N** | Fast training mode (no rendering) |
-| **T** | Generate a new random track |
-| **G** | Save the learning-curve plot |
-| **S** | Save the current best neural network |
-| **P** | Pause |
-| **D** / **L** | Debug view (sensors, checkpoints) / car labels |
-| **C** | Free camera (drag with the mouse) |
-| **+ / −** or mouse wheel | Zoom |
-| **F** | Fullscreen |
-| **Delete** | End simulation |
-
-## ⚙️ Configuration
-
-**`config.json`** — simulation and evolution settings
-
-| Key | Default | Meaning |
-|-----|---------|---------|
-| `width`, `height` | 1280, 720 | Window size |
-| `friction` | 0.1 | Track friction |
-| `render_timestep` | 0.025 | Seconds per frame (0.025 = 40 FPS) |
-| `timeout_seconds` | 30 | Maximum time per generation |
-| `population` | 40 | Number of cars |
-| `mutation_rate` | 0.6 | Mutation strength after each generation |
-| `elite_count` | 0 | Best N cars copied unchanged (0 = off) |
-| `parents_count` | 3 | Size of the parent pool |
-| `crossover_rate` | 0.5 | Probability a child is a cross of two parents |
-| `bias_mutation_scale` | 0.3 | Bias mutation step relative to weight mutation |
-| `log_folder` | `logs` | Where the CSV logs are written |
-
-**`default_nn_config.json`** — default car and network for new runs (`shape` e.g. `[6, 4, 3, 2]`,
-`activation` = `tanh` / `relu` / `linear`; do not change the first and last layer sizes).
-
-## 📊 Plotting a training run
+To plot a finished run later:
 
 ```bash
 python plot_scores.py                      # newest log in logs/
@@ -116,49 +86,110 @@ python plot_scores.py logs/run_XXXX.csv    # a specific run
 python plot_scores.py logs/run_XXXX.csv --show
 ```
 
-## 📁 Project structure
+## Controls
+
+| Key | Action |
+|---|---|
+| Left / Right | switch the selected car (camera) |
+| Up / Down | jump to the leading car |
+| **M** | drive the selected car yourself / give it back to the AI |
+| Up, Left, Right | gas and steering (only while you drive) |
+| **K** | parent selection: AUTO (top 3) or YOU |
+| **Space** | mark / unmark the selected car as a parent (YOU mode) |
+| **Enter** | end the generation and breed the next one from the marked cars |
+| **T** | generate a new track |
+| **S** | save the current neural network to `saves/` |
+| **G** | save the learning-curve plot |
+| **P** | pause |
+| **N** | training mode (no drawing, faster) |
+| **D** | debug mode |
+| **L** | car labels on / off |
+| **C** | free camera (drag with the mouse) |
+| **+ / -** (numpad) | zoom in / out |
+| **F** | fullscreen |
+| **Delete** | end the simulation |
+
+## Configuration
+
+**`config.json`** - simulation and evolution settings:
+
+```json
+{
+    "width": 1280,
+    "height": 720,
+    "friction": 0.1,
+    "render_timestep": 0.025,
+    "timeout_seconds": 30,
+    "population": 40,
+    "mutation_rate": 0.6,
+    "elite_count": 0,
+    "parents_count": 3,
+    "crossover_rate": 0.5,
+    "bias_mutation_scale": 0.3,
+    "log_folder": "logs"
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `width`, `height` | window size in pixels |
+| `render_timestep` | seconds between frames (0.025 = 40 FPS) |
+| `timeout_seconds` | maximum time of one generation |
+| `population` | number of cars |
+| `mutation_rate` | how strongly weights are mutated after each generation |
+| `elite_count` | best N cars copied unchanged (0 = elitism off) |
+| `parents_count` | size of the parent pool (best N cars) |
+| `crossover_rate` | probability that a child is a crossover of two parents |
+| `bias_mutation_scale` | bias mutation step relative to the weight mutation step |
+| `log_folder` | where training logs are written |
+
+**`default_nn_config.json`** - settings for a new car:
+
+```json
+{
+    "name": "test",
+    "acceleration": 1,
+    "friction": 0.95,
+    "max_speed": 30,
+    "rotation_speed": 4,
+    "shape": [6, 4, 3, 2],
+    "activation": "tanh",
+    "max_score": 0,
+    "gen_count": 0
+}
+```
+
+`shape` is the number of neurons per layer. Do not change the first (6) and last (2) values; the hidden layers are free to change.
+`activation` can be `tanh`, `relu` or `linear`.
+
+## Project structure
 
 ```
-NeuralNetworkRacing/
-├── __main__.py            entry point
-├── app.py                 window, input, start menu, generation loop
-├── core.py                simulation: cars, sensors, checkpoints, tracks
-├── neural_network.py      the network (activation, biases, crossover, mutation)
-├── evolution.py           selection, elitism, crossover, saving/loading networks
-├── training_log.py        CSV logging + learning-curve plot
-├── plot_scores.py         command-line plotting
-├── graphics.py / tiles.py rendering, HUD, tile-based track generation
-├── config.json            simulation + evolution settings
-├── default_nn_config.json default network settings
-├── saves/                 saved networks (.json)
-├── logs/                  generated training logs (ignored by git)
-├── example_logs/          an example training run
-├── tiles/ graphics/       track tiles, car images, fonts
-├── CHANGES.md             everything we changed, with measurements
-└── LICENSE                CC BY-NC 4.0
+__main__.py        entry point
+app.py             window, start menu, keyboard/mouse input, generation flow
+core.py            simulation: cars, sensors, checkpoints, tracks
+neural_network.py  neural network, mutation and crossover
+evolution.py       selection of parents and creation of the next generation
+graphics.py        drawing, HUD and camera
+tiles.py           random track generation from the tiles in tiles/
+training_log.py    per-generation CSV log and learning-curve plot
+plot_scores.py     plot a log from the command line
+messages.py        small Tk dialogs (load / save / messages)
+config.json        simulation settings
+default_nn_config.json   settings for new cars
+saves/             saved neural networks (.json)
+logs/              training logs of your own runs (created automatically)
+example_logs/      one example training run (CSV + plot)
+tiles/, graphics/  track tiles, fonts, car images
 ```
 
-## 👥 Team
+## Troubleshooting
 
-<!-- Replace with your details -->
-- **Names:** _your names here_
-- **Course:** Artificial Neural Network — final project
-- **Instructor:** _name here_
+- **`ModuleNotFoundError: pyglet`** - activate the virtual environment and run `pip install -r requirements.txt`.
+- **Files not found at start** - make sure the terminal is inside the project folder before running `python __main__.py`.
+- **`No module named tkinter`** (Linux) - `sudo apt install python3-tk`.
 
-## 🙏 Credits
+## License
 
-- **Original project:** [NeuralNetworkRacing](https://github.com/TomasBrezina/NeuralNetworkRacing) by
-  **Tomáš Březina** (2020) — the base simulation, track generation and graphics.
-  The author has since remade the idea as a game,
-  [AI Learns To Drive](https://store.steampowered.com/app/3312030/AI_Learns_To_Drive/), on Steam.
-- **Upgrades in this repository:** our final-project team (see [`CHANGES.md`](CHANGES.md)).
-
-## ⚖️ License
-
-This work is licensed under the
-[Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/)
-(CC BY-NC 4.0), the same license as the original project. You may share and adapt it **with attribution** and
-**for non-commercial use only**. This is a **modified version**; the changes are indicated in
-[`CHANGES.md`](CHANGES.md). See [`LICENSE`](LICENSE).
-
-[![CC BY-NC 4.0](https://licensebuttons.net/l/by-nc/4.0/88x31.png)](https://creativecommons.org/licenses/by-nc/4.0/)
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). See [LICENSE](LICENSE).
+Original work by Tomáš Březina; modifications are listed in [CHANGES.md](CHANGES.md).
